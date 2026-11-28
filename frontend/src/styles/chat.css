@@ -1,0 +1,532 @@
+/* ============================================================
+   SafePath FAQ Chatbot Styles — v3
+   All selectors prefixed with sp- to avoid conflicts.
+   No WebLLM/AI styles remain.
+   ============================================================ */
+
+/* ── Root container ──────────────────────────────────────── */
+#sp-chat-root {
+    position: fixed;
+    bottom: 160px;
+    right: 20px;
+    z-index: 2000;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Floating Action Button ──────────────────────────────── */
+.sp-chat-fab {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border: none;
+    color: #fff;
+    font-size: 1.35rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(99,102,241,0.5), 0 2px 8px rgba(0,0,0,0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    position: relative;
+}
+
+.sp-chat-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 28px rgba(99,102,241,0.65), 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.sp-chat-fab:active { transform: scale(0.95); }
+
+/* ── Chat Window ─────────────────────────────────────────── */
+.sp-chat-window {
+    position: fixed;
+    bottom: 230px;
+    right: 20px;
+    width: 390px;
+    max-height: 600px;
+    min-height: 440px;
+    background: #121826;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1999;
+    animation: sp-slide-up 0.22s ease;
+}
+
+@keyframes sp-slide-up {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Header ──────────────────────────────────────────────── */
+.sp-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 14px;
+    background: linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(79,70,229,0.08) 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.sp-chat-header-left,
+.sp-chat-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sp-chat-header-left { flex: 1; min-width: 0; }
+
+.sp-chat-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.sp-chat-title-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sp-chat-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #f3f4f6;
+    line-height: 1.2;
+}
+
+.sp-chat-subtitle {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 190px;
+}
+
+/* ── Header nav buttons ──────────────────────────────────── */
+.sp-nav-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    transition: background 0.15s, color 0.15s;
+    outline: none;
+    flex-shrink: 0;
+}
+
+.sp-nav-btn:hover {
+    background: rgba(255,255,255,0.09);
+    color: #f3f4f6;
+}
+
+.sp-back-btn { color: #818cf8; }
+.sp-back-btn:hover { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+
+/* ── Chat messages (history) ─────────────────────────────── */
+.sp-chat-messages {
+    flex-shrink: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 12px 14px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+}
+
+.sp-chat-messages:empty { display: none; }
+
+.sp-chat-messages::-webkit-scrollbar { width: 3px; }
+.sp-chat-messages::-webkit-scrollbar-track { background: transparent; }
+.sp-chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+}
+
+/* ── Bubbles ─────────────────────────────────────────────── */
+.sp-msg { display: flex; max-width: 90%; }
+.sp-msg-user      { align-self: flex-end;  justify-content: flex-end; }
+.sp-msg-assistant { align-self: flex-start; justify-content: flex-start; }
+
+.sp-bubble {
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.sp-msg-user .sp-bubble {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.sp-msg-assistant .sp-bubble {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #e2e8f0;
+    border-bottom-left-radius: 4px;
+}
+
+.sp-bubble p  { margin: 0 0 5px; }
+.sp-bubble p:last-child { margin-bottom: 0; }
+.sp-bubble ul { margin: 5px 0; padding-left: 16px; }
+.sp-bubble li { margin: 2px 0; }
+.sp-bubble strong { font-weight: 600; }
+
+/* ── Navigation area (the interactive part) ──────────────── */
+.sp-nav-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sp-nav-area::-webkit-scrollbar { width: 3px; }
+.sp-nav-area::-webkit-scrollbar-track { background: transparent; }
+.sp-nav-area::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+}
+
+/* Slide-in animation for view transitions */
+.sp-nav-slide-in {
+    animation: sp-nav-in 0.2s ease;
+}
+
+@keyframes sp-nav-in {
+    from { opacity: 0; transform: translateX(10px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Menu intro text ─────────────────────────────────────── */
+.sp-menu-intro {
+    padding: 2px 4px 4px;
+}
+
+.sp-menu-intro p {
+    font-size: 0.78rem;
+    color: #9ca3af;
+    margin: 0;
+}
+
+/* ── Button list (shared by menu and subquestions) ───────── */
+.sp-btn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* ── Level 1: Category buttons ───────────────────────────── */
+.sp-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    color: #e2e8f0;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    outline: none;
+}
+
+.sp-menu-item:hover {
+    background: rgba(99,102,241,0.12);
+    border-color: rgba(99,102,241,0.3);
+    transform: translateX(2px);
+}
+
+.sp-menu-item:active { transform: translateX(0); }
+
+.sp-menu-item-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(99,102,241,0.15);
+    color: #818cf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.sp-menu-item-text {
+    flex: 1;
+    font-weight: 500;
+}
+
+.sp-menu-chevron {
+    color: #4b5563;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+}
+
+.sp-menu-item:hover .sp-menu-chevron { color: #818cf8; }
+
+/* ── Level 2: Subquestion buttons ────────────────────────── */
+.sp-section-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 2px 2px 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #818cf8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(99,102,241,0.15);
+    margin-bottom: 4px;
+}
+
+.sp-sub-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: #d1d5db;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    font-size: 0.845rem;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.4;
+    width: 100%;
+    outline: none;
+}
+
+.sp-sub-item:hover {
+    background: rgba(99,102,241,0.1);
+    border-color: rgba(99,102,241,0.25);
+    color: #f3f4f6;
+}
+
+.sp-sub-icon {
+    color: #6366f1;
+    font-size: 0.8rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* ── Level 3: Answer action buttons ─────────────────────── */
+.sp-answer-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sp-action-btn {
+    flex: 1;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    color: #d1d5db;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    outline: none;
+    text-align: center;
+}
+
+.sp-action-btn:hover {
+    background: rgba(99,102,241,0.12);
+    border-color: rgba(99,102,241,0.3);
+    color: #f3f4f6;
+}
+
+.sp-action-back-sub { border-color: rgba(99,102,241,0.2); }
+.sp-action-menu     { border-color: rgba(16,185,129,0.2); }
+
+/* ── Support link (bottom of every view) ─────────────────── */
+.sp-support-row {
+    padding-top: 6px;
+    margin-top: 2px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.sp-support-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px dashed rgba(99,102,241,0.25);
+    color: #818cf8;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    outline: none;
+}
+
+.sp-support-link:hover {
+    background: rgba(99,102,241,0.1);
+    border-color: rgba(99,102,241,0.4);
+    border-style: solid;
+    color: #a5b4fc;
+}
+
+/* ── Customer Support Form ───────────────────────────────── */
+.sp-support-form-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sp-support-desc {
+    font-size: 0.78rem;
+    color: #9ca3af;
+    margin: 0 0 2px;
+    line-height: 1.4;
+}
+
+.sp-support-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sp-form-input,
+.sp-form-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #f3f4f6;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.845rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+}
+
+.sp-form-input::placeholder,
+.sp-form-textarea::placeholder { color: #6b7280; }
+
+.sp-form-input:focus,
+.sp-form-textarea:focus {
+    border-color: rgba(99,102,241,0.5);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+
+.sp-form-textarea {
+    resize: none;
+    line-height: 1.5;
+}
+
+.sp-form-error {
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: #fca5a5;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.sp-form-success {
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    color: #6ee7b7;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.sp-form-success i { margin-right: 4px; }
+
+.sp-submit-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border: none;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    outline: none;
+}
+
+.sp-submit-btn:hover:not(:disabled) {
+    transform: scale(1.02);
+    box-shadow: 0 4px 16px rgba(99,102,241,0.45);
+}
+
+.sp-submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ── Mobile responsive ───────────────────────────────────── */
+@media (max-width: 480px) {
+    #sp-chat-root {
+        bottom: 100px;
+        right: 12px;
+    }
+
+    .sp-chat-window {
+        right: 12px;
+        bottom: 170px;
+        width: calc(100vw - 24px);
+        max-height: 68vh;
+        min-height: 0;
+    }
+
+    .sp-chat-subtitle { max-width: 130px; }
+}
