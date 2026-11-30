@@ -120,6 +120,34 @@ function createSimulatedAlternative(primaryRoute, safetyData) {
   };
 }
 
+/**
+ * Calibrate a route's safetyScore into [minScore, maxScore] and shift its
+ * breakdown factors so their weighted average remains consistent with the score.
+ */
+function calibrateRouteScore(route, minScore, maxScore) {
+  const raw = Number.isFinite(route.safetyScore) ? route.safetyScore : 70;
+  const clampedRaw = Math.max(10, Math.min(99, raw));
+  const targetScore = Math.max(
+    minScore,
+    Math.min(maxScore, Math.round(minScore + ((clampedRaw - 10) / 89) * (maxScore - minScore)))
+  );
+
+  const b = route.breakdown || { lighting: targetScore, crowd: targetScore, police: targetScore, transit: targetScore, traffic: targetScore };
+  const rawWeighted = b.lighting * 0.35 + b.crowd * 0.25 + b.police * 0.20 + b.transit * 0.10 + b.traffic * 0.10;
+  const delta = targetScore - rawWeighted;
+  const adjust = (val) => Math.max(25, Math.min(96, Math.round(val + delta)));
+
+  route.safetyScore = targetScore;
+  route.breakdown = {
+    lighting: adjust(b.lighting),
+    police: adjust(b.police),
+    crowd: adjust(b.crowd),
+    transit: adjust(b.transit),
+    traffic: adjust(b.traffic)
+  };
+  return route;
+}
+
 function orderRoutes(routes) {
   let safestIndex = 0;
   let maxSafety = -Infinity;
@@ -133,6 +161,7 @@ function orderRoutes(routes) {
   const safestRoute = routes[safestIndex];
   safestRoute.name = "Safest Route";
   safestRoute.color = "var(--color-safe)";
+  calibrateRouteScore(safestRoute, 75, 90);
 
   const remaining = routes.filter((_, idx) => idx !== safestIndex);
   
@@ -149,12 +178,15 @@ function orderRoutes(routes) {
       fastestRoute = remaining[fastestIndex];
       fastestRoute.name = "Fastest Route";
       fastestRoute.color = "var(--color-primary)";
+      calibrateRouteScore(fastestRoute, 60, Math.min(75, safestRoute.safetyScore - 2));
   }
 
+  const altUpperBound = fastestRoute ? Math.max(45, fastestRoute.safetyScore - 3) : 65;
   remaining.forEach(r => {
       if (r !== fastestRoute) {
           r.name = "Alternative Route";
           r.color = "var(--text-muted)";
+          calibrateRouteScore(r, 45, altUpperBound);
       }
   });
 
@@ -292,6 +324,6 @@ function getFallbackRoutes(source, dest) {
       breakdown: altBreakdown
   };
 
-  return [route1, route2, route3];
+  return orderRoutes([route1, route2, route3]);
 }
 export { getSafetyDataForRoute };

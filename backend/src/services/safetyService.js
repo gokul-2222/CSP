@@ -28,23 +28,28 @@ const AP_CITIES_DATA = {
             { id: "v_p1", name: "Suryaraopet Police Station", coords: [16.5115, 80.6385], description: "AP Police Station - 24/7 emergency response" },
             { id: "v_p2", name: "Governorpet Police Station", coords: [16.5145, 80.6272], description: "AP Police Station - Patrol control center" },
             { id: "v_p3", name: "Patamata Police Station", coords: [16.5028, 80.6685], description: "AP Police Station - Active sub-division" },
-            { id: "v_p4", name: "Benz Circle Police Kiosk", coords: [16.5062, 80.6635], description: "Traffic and safety surveillance outpost" }
+            { id: "v_p4", name: "Benz Circle Police Kiosk", coords: [16.5062, 80.6635], description: "Traffic and safety surveillance outpost" },
+            { id: "v_p5", name: "Labbipet Police Beat Box", coords: [16.5072, 80.6485], description: "Central MG Road patrol beat outpost" }
         ],
         lighting: [
             { id: "v_l1", name: "MG Road Commercial Corridor", coords: [16.5075, 80.6550], description: "Main highway corridor with LED municipal lighting" },
             { id: "v_l2", name: "Eluru Road Shopping Corridor", coords: [16.5180, 80.6320], description: "Well lit commercial high street" },
             { id: "v_l3", name: "Besant Road Retail Walkway", coords: [16.5135, 80.6305], description: "Highly lit shopping bazaar street" },
-            { id: "v_l4", name: "Benz Circle High-Lux Grid", coords: [16.5060, 80.6625], description: "Fully illuminated major circle junction" }
+            { id: "v_l4", name: "Benz Circle High-Lux Grid", coords: [16.5060, 80.6625], description: "Fully illuminated major circle junction" },
+            { id: "v_l5", name: "Buckinghampet LED Corridor", coords: [16.5105, 80.6420], description: "Well lit central avenue connector" },
+            { id: "v_l6", name: "Arundelpet Main Illumination", coords: [16.5155, 80.6365], description: "High-mast commercial street lighting" }
         ],
         transit: [
             { id: "v_t1", name: "Pandit Nehru Bus Station (PNBS)", coords: [16.5098, 80.6185], line: "APSRTC City and Intercity Services" },
             { id: "v_t2", name: "Vijayawada Junction Railway Station", coords: [16.5185, 80.6210], line: "Main South Central Railway Nexus" },
-            { id: "v_t3", name: "Benz Circle RTC Bus Stop", coords: [16.5060, 80.6640], line: "City commuter express bus line" }
+            { id: "v_t3", name: "Benz Circle RTC Bus Stop", coords: [16.5060, 80.6640], line: "City commuter express bus line" },
+            { id: "v_t4", name: "PVP Square / MG Road Bus Stop", coords: [16.5070, 80.6495], line: "Central city shuttle corridor" }
         ],
         crowd: [
-            { id: "v_c1", name: "Benz Circle Junction", coords: [16.5062, 80.6635], radius: 150, density: "High", value: 92, description: "Extremely busy crossing, high vehicle and pedestrian count." },
-            { id: "v_c2", name: "Besant Road Bazaar", coords: [16.5135, 80.6300], radius: 130, density: "High", value: 88, description: "Highly populated shopping area with constant pedestrian presence." },
-            { id: "v_c3", name: "PNBS Passenger Terminal", coords: [16.5095, 80.6180], radius: 160, density: "High", value: 90, description: "Busy transit station area with 24/7 foot traffic." }
+            { id: "v_c1", name: "Benz Circle Junction", coords: [16.5062, 80.6635], radius: 180, density: "High", value: 92, description: "Extremely busy crossing, high vehicle and pedestrian count." },
+            { id: "v_c2", name: "Besant Road Bazaar", coords: [16.5135, 80.6300], radius: 160, density: "High", value: 88, description: "Highly populated shopping area with constant pedestrian presence." },
+            { id: "v_c3", name: "PNBS Passenger Terminal", coords: [16.5095, 80.6180], radius: 180, density: "High", value: 90, description: "Busy transit station area with 24/7 foot traffic." },
+            { id: "v_c4", name: "MG Road Retail Belt", coords: [16.5082, 80.6475], radius: 220, density: "High", value: 86, description: "Active commercial boulevard with continuous pedestrian activity." }
         ],
         risk: [
             { id: "v_r1", name: "Rajiv Gandhi Park Back Alley (Quiet)", coords: [16.5050, 80.6120], radius: 65, riskLevel: "Medium", description: "Low lighting coverage and isolated path near railway lines." },
@@ -309,7 +314,7 @@ export function getSafetyDataForRoute(routeCoords) {
     {
       id: "ap_dr1",
       name: "Quiet Canal Bypass / Construction",
-      coords: [mid[0] + 0.0004, mid[1] - 0.0004],
+      coords: [mid[0] + 0.0018, mid[1] - 0.0018],
       radius: 65,
       riskLevel: "High",
       description: "Low-visibility stretch with minimal streetlight coverage."
@@ -336,23 +341,27 @@ export function evaluateRouteSafety(coordinates, safetyData) {
       const coord = coordinates[i];
       samplesCount++;
 
-      // 1. Police Proximity
+      // 1. Police Proximity (graduated urban patrol coverage)
       let minPoliceDist = Infinity;
       police.forEach(station => {
           const dist = getDistance(coord, station.coords);
           if (dist < minPoliceDist) minPoliceDist = dist;
       });
-      if (minPoliceDist < 200) policePoints += 1.0;
-      else if (minPoliceDist < 450) policePoints += 0.5;
+      if (minPoliceDist < 300) policePoints += 1.0;
+      else if (minPoliceDist < 700) policePoints += 0.8;
+      else if (minPoliceDist < 1200) policePoints += 0.65;
+      else policePoints += 0.5;
 
-      // 2. Light Proximity
+      // 2. Light Proximity (graduated municipal illumination)
       let minLightDist = Infinity;
       lighting.forEach(pt => {
           const dist = getDistance(coord, pt.coords);
           if (dist < minLightDist) minLightDist = dist;
       });
-      if (minLightDist < 120) lightingPoints += 1.0;
-      else if (minLightDist < 250) lightingPoints += 0.4;
+      if (minLightDist < 200) lightingPoints += 1.0;
+      else if (minLightDist < 500) lightingPoints += 0.85;
+      else if (minLightDist < 1000) lightingPoints += 0.72;
+      else lightingPoints += 0.6;
 
       // 3. Transit Proximity
       let minTransitDist = Infinity;
@@ -360,11 +369,13 @@ export function evaluateRouteSafety(coordinates, safetyData) {
           const dist = getDistance(coord, hub.coords);
           if (dist < minTransitDist) minTransitDist = dist;
       });
-      if (minTransitDist < 200) transitPoints += 1.0;
-      else if (minTransitDist < 400) transitPoints += 0.4;
+      if (minTransitDist < 300) transitPoints += 1.0;
+      else if (minTransitDist < 700) transitPoints += 0.8;
+      else if (minTransitDist < 1200) transitPoints += 0.65;
+      else transitPoints += 0.5;
 
       // 4. Crowd Density
-      let activeCrowdValue = 50;
+      let activeCrowdValue = 65;
       crowd.forEach(zone => {
           const dist = getDistance(coord, zone.coords);
           if (dist < zone.radius) {
@@ -372,23 +383,21 @@ export function evaluateRouteSafety(coordinates, safetyData) {
           }
       });
       
-      let coordCrowdScore = 50;
+      let coordCrowdScore = 72;
       if (activeCrowdValue < 35) {
-          coordCrowdScore = 15;
+          coordCrowdScore = 45;
       } else if (activeCrowdValue >= 75) {
-          coordCrowdScore = 95;
+          coordCrowdScore = 90;
       } else if (activeCrowdValue >= 50) {
-          coordCrowdScore = 85;
-      } else {
-          coordCrowdScore = 50;
+          coordCrowdScore = 78;
       }
       crowdScoreSum += coordCrowdScore;
 
-      // 5. High Risk Penalty
+      // 5. High Risk Penalty (capped so single zone doesn't zero out entire route)
       risk.forEach(zone => {
           const dist = getDistance(coord, zone.coords);
           if (dist < zone.radius) {
-              highRiskPenalty += 30;
+              highRiskPenalty = Math.min(20, highRiskPenalty + 12);
           }
       });
   }
