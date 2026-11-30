@@ -149,56 +149,59 @@ function calibrateRouteScore(route, minScore, maxScore) {
 }
 
 function orderRoutes(routes) {
-  let safestIndex = 0;
-  let maxSafety = -Infinity;
-  routes.forEach((r, idx) => {
-      if (r.safetyScore > maxSafety) {
-          maxSafety = r.safetyScore;
-          safestIndex = idx;
-      }
-  });
-  
-  const safestRoute = routes[safestIndex];
-  safestRoute.name = "Safest Route";
-  safestRoute.color = "var(--color-safe)";
-  calibrateRouteScore(safestRoute, 75, 90);
+  if (!routes || routes.length === 0) return [];
 
-  const remaining = routes.filter((_, idx) => idx !== safestIndex);
-  
-  let fastestRoute = null;
-  if (remaining.length > 0) {
-      let minDuration = Infinity;
-      let fastestIndex = 0;
-      remaining.forEach((r, idx) => {
-          if (r.duration < minDuration) {
-              minDuration = r.duration;
-              fastestIndex = idx;
-          }
-      });
-      fastestRoute = remaining[fastestIndex];
-      fastestRoute.name = "Fastest Route";
-      fastestRoute.color = "var(--color-primary)";
-      calibrateRouteScore(fastestRoute, 60, Math.min(75, safestRoute.safetyScore - 2));
+  if (routes.length === 1) {
+    const onlyRoute = routes[0];
+    onlyRoute.name = "Safest Route";
+    onlyRoute.color = "var(--color-safe)";
+    calibrateRouteScore(onlyRoute, 75, 90);
+    return [onlyRoute];
   }
 
-  const altUpperBound = fastestRoute ? Math.max(45, fastestRoute.safetyScore - 3) : 65;
-  remaining.forEach(r => {
-      if (r !== fastestRoute) {
-          r.name = "Alternative Route";
-          r.color = "var(--text-muted)";
-          calibrateRouteScore(r, 45, altUpperBound);
-      }
+  // 1. Pick the genuinely shortest-duration route across ALL routes as Fastest Route
+  let fastestIndex = 0;
+  let minDuration = Infinity;
+  let minDistance = Infinity;
+  routes.forEach((r, idx) => {
+    if (r.duration < minDuration || (r.duration === minDuration && r.distance < minDistance)) {
+      minDuration = r.duration;
+      minDistance = r.distance;
+      fastestIndex = idx;
+    }
+  });
+  const fastestRoute = routes[fastestIndex];
+  fastestRoute.name = "Fastest Route";
+  fastestRoute.color = "var(--color-primary)";
+
+  // 2. Pick the safest among the remaining routes as Safest Route
+  const remaining = routes.filter((_, idx) => idx !== fastestIndex);
+  let safestIndex = 0;
+  let maxSafety = -Infinity;
+  remaining.forEach((r, idx) => {
+    if (r.safetyScore > maxSafety) {
+      maxSafety = r.safetyScore;
+      safestIndex = idx;
+    }
+  });
+  const safestRoute = remaining[safestIndex];
+  safestRoute.name = "Safest Route";
+  safestRoute.color = "var(--color-safe)";
+
+  // Ensure Safest is calibrated in [75, 90] and Fastest in [60, 75] (< Safest)
+  calibrateRouteScore(safestRoute, 75, 90);
+  calibrateRouteScore(fastestRoute, 60, Math.min(75, safestRoute.safetyScore - 2));
+
+  // 3. Any additional routes become Alternative Route
+  const alternatives = remaining.filter((_, idx) => idx !== safestIndex);
+  const altUpperBound = Math.max(45, fastestRoute.safetyScore - 3);
+  alternatives.forEach(r => {
+    r.name = "Alternative Route";
+    r.color = "var(--text-muted)";
+    calibrateRouteScore(r, 45, altUpperBound);
   });
 
-  const ordered = [safestRoute];
-  if (fastestRoute) ordered.push(fastestRoute);
-  remaining.forEach(r => {
-      if (r !== fastestRoute) {
-          ordered.push(r);
-      }
-  });
-
-  return ordered;
+  return [safestRoute, fastestRoute, ...alternatives];
 }
 
 function getRouteLength(coords) {
