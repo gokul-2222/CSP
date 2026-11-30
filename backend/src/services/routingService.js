@@ -4,6 +4,16 @@ import { getSafetyDataForRoute, evaluateRouteSafety, getDistance } from './safet
 import { cacheService } from './cacheService.js';
 
 const CACHE_TTL_MS = 300000; // 5 minutes TTL for routes
+const WALKING_SPEED_MPS = 4.5 / 3.6; // 4.5 km/h (center of 4-5 km/h range)
+const VEHICLE_SPEED_MPS = 25 / 3.6;  // 25 km/h (center of 20-30 km/h urban range)
+
+function estimateWalkingDuration(distanceMeters) {
+  return Math.max(60, Math.round(distanceMeters / WALKING_SPEED_MPS));
+}
+
+function estimateVehicleDuration(distanceMeters) {
+  return Math.max(60, Math.round(distanceMeters / VEHICLE_SPEED_MPS));
+}
 
 export async function calculateRoutes(sourceCoords, destCoords) {
   if (!Array.isArray(sourceCoords) || sourceCoords.length !== 2 || !Array.isArray(destCoords) || destCoords.length !== 2) {
@@ -57,12 +67,14 @@ export async function calculateRoutes(sourceCoords, destCoords) {
     let processedRoutes = data.routes.map((route, index) => {
         const coordinates = route.geometry.coordinates.map(c => [c[1], c[0]]);
         const safetyEvaluation = evaluateRouteSafety(coordinates, safetyData);
+        const distance = Math.round(route.distance);
         
         return {
             id: `route-${index}`,
             name: `Route ${index + 1}`,
-            distance: route.distance,
-            duration: route.duration,
+            distance: distance,
+            duration: estimateWalkingDuration(distance),
+            vehicleDuration: estimateVehicleDuration(distance),
             coordinates: coordinates,
             safetyScore: safetyEvaluation.score,
             breakdown: safetyEvaluation.breakdown
@@ -103,11 +115,14 @@ function createSimulatedAlternative(primaryRoute, safetyData) {
 
   const safetyEvaluation = evaluateRouteSafety(altCoords, safetyData);
 
+  const altDistance = Math.round(primaryRoute.distance * 1.15);
+
   return {
       id: "route-alt-simulated",
       name: "Alternative Route",
-      distance: Math.round(primaryRoute.distance * 1.15),
-      duration: Math.round(primaryRoute.duration * 1.15),
+      distance: altDistance,
+      duration: estimateWalkingDuration(altDistance),
+      vehicleDuration: estimateVehicleDuration(altDistance),
       coordinates: altCoords,
       safetyScore: Math.max(15, safetyEvaluation.score - 10),
       breakdown: {
@@ -224,7 +239,7 @@ function getFallbackRoutes(source, dest) {
   // 1. Fastest Route
   const fastestCoords = [source, dest];
   const fastestDist = getRouteLength(fastestCoords);
-  const fastestDur = Math.max(60, Math.round(fastestDist / 1.3));
+  const fastestDur = estimateWalkingDuration(fastestDist);
   const fastestBreakdown = {
       lighting: Math.min(100, Math.max(20, 40 + ((coordHash >> 5) % 40))),
       police: Math.min(100, Math.max(10, 30 + ((coordHash >> 6) % 35))),
@@ -251,7 +266,7 @@ function getFallbackRoutes(source, dest) {
   ];
   const safestCoords = [source, safestMid1, safestMid2, dest];
   const safestDist = getRouteLength(safestCoords);
-  const safestDur = Math.max(90, Math.round(safestDist / 1.3));
+  const safestDur = estimateWalkingDuration(safestDist);
   const safestBreakdown = {
       lighting: Math.min(100, Math.max(40, 65 + (coordHash % 35))),
       police: Math.min(100, Math.max(30, 55 + ((coordHash >> 1) % 40))),
@@ -278,7 +293,7 @@ function getFallbackRoutes(source, dest) {
   ];
   const alternateCoords = [source, altMid1, altMid2, dest];
   const altDist = getRouteLength(alternateCoords);
-  const altDur = Math.max(120, Math.round(altDist / 1.3));
+  const altDur = estimateWalkingDuration(altDist);
   const altBreakdown = {
       lighting: Math.min(100, Math.max(10, 25 + ((coordHash >> 10) % 35))),
       police: Math.min(100, Math.max(5, 15 + ((coordHash >> 11) % 30))),
@@ -299,6 +314,7 @@ function getFallbackRoutes(source, dest) {
       name: "Safest Route",
       distance: safestDist,
       duration: safestDur,
+      vehicleDuration: estimateVehicleDuration(safestDist),
       coordinates: safestCoords,
       safetyScore: safestScore,
       color: "var(--color-safe)",
@@ -310,6 +326,7 @@ function getFallbackRoutes(source, dest) {
       name: "Fastest Route",
       distance: fastestDist,
       duration: fastestDur,
+      vehicleDuration: estimateVehicleDuration(fastestDist),
       coordinates: fastestCoords,
       safetyScore: fastestScore,
       color: "var(--color-primary)",
@@ -321,6 +338,7 @@ function getFallbackRoutes(source, dest) {
       name: "Alternative Route",
       distance: altDist,
       duration: altDur,
+      vehicleDuration: estimateVehicleDuration(altDist),
       coordinates: alternateCoords,
       safetyScore: altScore,
       color: "var(--text-muted)",

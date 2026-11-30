@@ -10,7 +10,8 @@ export const RouteCardComponent = {
         const isSelected = route.id === selectedRouteId;
         const distKm = (route.distance / 1000).toFixed(1);
         const durationFormatted = formatDuration(route.duration);
-        const vehicleFormatted = formatDuration(Math.round(route.duration / 5.5)); // 5.5x faster in vehicle
+        const vehicleSecs = route.vehicleDuration ?? Math.max(60, Math.round(route.distance / (25 / 3.6)));
+        const vehicleFormatted = formatDuration(vehicleSecs);
         
         let scoreClass = "badge-safe";
         if (route.safetyScore < 50) scoreClass = "badge-danger";
