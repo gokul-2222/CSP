@@ -243,7 +243,21 @@ function setupEventHandlers() {
         });
     }
 
-    // F. Calculate Route Button
+    // F. Travel Mode Toggle (Walk vs Vehicle)
+    const btnModeWalk = document.getElementById('btn-mode-walk');
+    const btnModeVehicle = document.getElementById('btn-mode-vehicle');
+    const setTravelMode = (mode) => {
+        RouteState.travelMode = mode;
+        if (btnModeWalk) btnModeWalk.classList.toggle('active', mode === 'walk');
+        if (btnModeVehicle) btnModeVehicle.classList.toggle('active', mode === 'vehicle');
+        if (MapState.sourceCoords && MapState.destCoords) {
+            calculateAndDisplayRoutes();
+        }
+    };
+    if (btnModeWalk) btnModeWalk.addEventListener('click', () => setTravelMode('walk'));
+    if (btnModeVehicle) btnModeVehicle.addEventListener('click', () => setTravelMode('vehicle'));
+
+    // Calculate Route Button
     if (btnFindRoutes) {
         btnFindRoutes.addEventListener('click', calculateAndDisplayRoutes);
     }

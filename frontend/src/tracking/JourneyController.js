@@ -57,9 +57,10 @@ export const JourneyController = {
     JourneyState.activeJourneyRoute = route;
 
     // Create user locator custom icon
+    const markerIconClass = route.travelMode === 'vehicle' ? 'fa-car' : 'fa-person-walking';
     const icon = L.divIcon({
         className: 'safety-marker',
-        html: `<div class="marker-inner pulse-indicator" style="background-color: #3b82f6; border-color: white; width: 24px; height: 24px;"><i class="fa-solid fa-person-walking" style="font-size: 0.75rem;"></i></div>`,
+        html: `<div class="marker-inner pulse-indicator" style="background-color: #3b82f6; border-color: white; width: 24px; height: 24px;"><i class="fa-solid ${markerIconClass}" style="font-size: 0.75rem;"></i></div>`,
         iconSize: [24, 24],
         iconAnchor: [12, 12]
     });
@@ -111,7 +112,8 @@ export const JourneyController = {
 
         const progressPct = Math.round((JourneyState.currentCoordsIndex / (coordinates.length - 1)) * 100);
         const pctRemaining = (coordinates.length - 1 - JourneyState.currentCoordsIndex) / (coordinates.length - 1);
-        const remDurationSec = Math.round(route.duration * pctRemaining);
+        const baseDuration = route.travelMode === 'vehicle' ? (route.vehicleDuration || route.duration) : route.duration;
+        const remDurationSec = Math.round(baseDuration * pctRemaining);
         const remDurationFormatted = formatDuration(remDurationSec);
 
         let remDist = 0;
