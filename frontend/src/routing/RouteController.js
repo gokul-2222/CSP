@@ -9,7 +9,7 @@ export const RouteController = {
       throw new Error("Set both start and destination points.");
     }
 
-    const routes = await RoutingService.getRoutes(source, destination);
+    const routes = await RoutingService.getRoutes(source, destination, RouteState.travelMode);
     RouteState.routes = routes;
 
     // Get safety assets dynamically from backend for safest path coordinates

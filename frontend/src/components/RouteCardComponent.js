@@ -9,9 +9,15 @@ export const RouteCardComponent = {
     routes.forEach(route => {
         const isSelected = route.id === selectedRouteId;
         const distKm = (route.distance / 1000).toFixed(1);
-        const durationFormatted = formatDuration(route.duration);
+        const walkFormatted = formatDuration(route.duration);
         const vehicleSecs = route.vehicleDuration ?? Math.max(60, Math.round(route.distance / (25 / 3.6)));
         const vehicleFormatted = formatDuration(vehicleSecs);
+        const isVehicle = route.travelMode === 'vehicle';
+        const timeItems = isVehicle
+          ? `<span class="mode-primary"><i class="fa-solid fa-car"></i> ${vehicleFormatted}</span>
+             <span class="mode-secondary"><i class="fa-solid fa-person-walking"></i> ${walkFormatted}</span>`
+          : `<span class="mode-primary"><i class="fa-solid fa-person-walking"></i> ${walkFormatted}</span>
+             <span class="mode-secondary"><i class="fa-solid fa-car"></i> ${vehicleFormatted}</span>`;
         
         let scoreClass = "badge-safe";
         if (route.safetyScore < 50) scoreClass = "badge-danger";
@@ -23,8 +29,7 @@ export const RouteCardComponent = {
             <div class="route-info">
                 <span class="route-title">${route.name}</span>
                 <span class="route-meta">
-                    <span><i class="fa-solid fa-person-walking"></i> ${durationFormatted}</span>
-                    <span><i class="fa-solid fa-car"></i> ${vehicleFormatted}</span>
+                    ${timeItems}
                     <span><i class="fa-solid fa-arrows-left-right"></i> ${distKm} km</span>
                 </span>
             </div>
