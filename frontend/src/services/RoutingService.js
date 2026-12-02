@@ -1,11 +1,11 @@
 export const RoutingService = {
-  async getRoutes(source, destination, travelMode = 'walk') {
+  async getRoutes(source, destination) {
     const res = await fetch('/api/v1/routes', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ source, destination, travelMode })
+      body: JSON.stringify({ source, destination })
     });
     if (!res.ok) throw new Error('Routing computation failed');
     const body = await res.json();

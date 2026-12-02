@@ -33,8 +33,7 @@ export const MapState = {
 export const RouteState = {
   routes: [],
   selectedRouteId: null,
-  activeSafetyData: null,
-  travelMode: 'walk'
+  activeSafetyData: null
 };
 
 export const JourneyState = {
